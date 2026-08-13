@@ -34,10 +34,10 @@ provider "aws" {
 module "networking" {
   source = "./modules/networking"
 
-  environment        = var.environment
-  vpc_cidr           = var.vpc_cidr
-  allowed_ssh_cidrs  = var.allowed_ssh_cidrs
-  allowed_app_cidrs  = var.allowed_app_cidrs
+  environment       = var.environment
+  vpc_cidr          = var.vpc_cidr
+  allowed_ssh_cidrs = var.allowed_ssh_cidrs
+  allowed_app_cidrs = var.allowed_app_cidrs
 }
 
 module "storage" {
