@@ -1,0 +1,87 @@
+# =================================================================
+# FILE DEMO UNTUK TRAINING SNYK IaC
+# -----------------------------------------------------------------
+# File ini SENGAJA berisi konfigurasi Terraform yang tidak aman.
+# JANGAN dijadikan .tf aktif di project asli.
+#
+# Cara pakai saat sesi training:
+# 1. Rename file ini jadi insecure_example.tf
+# 2. Tambahkan ke branch feature/demo-insecure-infra
+#    (bisa diletakkan di root project sementara, untuk demo saja)
+# 3. Commit & push, buka Merge Request
+# 4. Lihat pipeline GitLab gagal di stage "snyk-iac-scan"
+# 5. Buka log pipeline / dashboard Snyk, tunjukkan rule ID & severity
+#    setiap temuan ke peserta
+# 6. Perbaiki satu per satu bersama peserta, lalu push ulang
+# =================================================================
+
+# (1) CRITICAL - S3 bucket tanpa Public Access Block
+# Bucket berpotensi diakses publik jika ACL/bucket policy salah konfigurasi.
+resource "aws_s3_bucket" "insecure_logs" {
+  bucket = "pt-teknologi-maju-app-logs-demo"
+}
+# Tidak ada aws_s3_bucket_public_access_block sama sekali di sini.
+
+# (2) CRITICAL - S3 bucket tanpa enkripsi server-side
+# Data yang tersimpan tidak dienkripsi at-rest.
+# (tidak ada resource aws_s3_bucket_server_side_encryption_configuration)
+
+# (3) HIGH - Security Group membuka SSH ke seluruh internet
+# Rule Snyk terkait: SNYK-CC-00764 (unrestricted SSH ingress)
+resource "aws_security_group" "insecure_sg" {
+  name = "insecure-demo-sg"
+
+  ingress {
+    description = "SSH terbuka ke publik - JANGAN DITIRU"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+# (4) CRITICAL - IAM Policy dengan wildcard Action & Resource
+# Memberi hak akses penuh ke seluruh service AWS, melanggar least privilege.
+resource "aws_iam_policy" "insecure_policy" {
+  name = "insecure-demo-policy"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "*"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+# (5) HIGH - EBS volume root device tidak dienkripsi
+resource "aws_instance" "insecure_instance" {
+  ami           = "ami-0abcdef1234567890"
+  instance_type = "t3.micro"
+
+  root_block_device {
+    encrypted = false # seharusnya true
+  }
+}
+
+# (6) MEDIUM - RDS database tanpa storage_encrypted dan tanpa backup retention
+resource "aws_db_instance" "insecure_db" {
+  identifier        = "leave-app-db-demo"
+  engine            = "postgres"
+  instance_class    = "db.t3.micro"
+  allocated_storage = 20
+  username          = "admin"
+  password          = "SuperSecret123!" # (7) CRITICAL - hardcoded credential
+  # storage_encrypted tidak diset -> default false
+  # backup_retention_period tidak diset -> default 0 (tanpa backup otomatis)
+}

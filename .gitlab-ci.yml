@@ -1,0 +1,36 @@
+stages:
+  - validate
+  - iac-scan
+
+variables:
+  TF_ROOT: ${CI_PROJECT_DIR}
+
+# ---------------------------------------------------------------
+# Stage 1: Validasi syntax & format Terraform
+# ---------------------------------------------------------------
+terraform-validate:
+  stage: validate
+  image: hashicorp/terraform:1.8
+  script:
+    - terraform init -backend=false
+    - terraform validate
+    - terraform fmt -check -recursive
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+# ---------------------------------------------------------------
+# Stage 2: Snyk IaC — pindai misconfiguration keamanan infrastruktur
+# ---------------------------------------------------------------
+snyk-iac-scan:
+  stage: iac-scan
+  image: node:20-slim
+  before_script:
+    - npm install -g snyk
+  script:
+    - snyk auth $SNYK_TOKEN
+    - snyk iac test . --severity-threshold=high --report
+  allow_failure: false
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'

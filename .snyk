@@ -1,0 +1,18 @@
+# Snyk policy file untuk leave-app-infra
+# Dokumentasi: https://docs.snyk.io/scan-using-snyk/snyk-cli/commands/ignore
+
+version: v1.25.0
+
+# Contoh cara mengecualikan satu temuan spesifik dengan justifikasi tertulis
+# (gunakan HANYA jika risiko sudah dinilai dan diterima secara sadar oleh tim):
+#
+# ignore:
+#   SNYK-CC-00764:
+#     - '*':
+#         reason: >
+#           Bucket log akses internal, tidak menyimpan data sensitif,
+#           disetujui oleh Tim Keamanan pada review 2026-08-01.
+#         expires: 2026-12-31T00:00:00.000Z
+
+# Secara default TIDAK ada exception — semua temuan High/Critical
+# harus diperbaiki di kode, bukan di-ignore di file ini.

@@ -1,0 +1,7 @@
+aws_region          = "ap-southeast-1"
+environment         = "dev"
+vpc_cidr            = "10.20.0.0/16"
+allowed_ssh_cidrs   = ["10.20.0.0/16"]   # ganti dengan CIDR VPN/bastion kantor Anda
+allowed_app_cidrs   = ["10.20.0.0/16"]
+backup_bucket_name  = "pt-teknologi-maju-leave-app-backup-dev"
+instance_type       = "t3.small"
